@@ -174,3 +174,7 @@ python -m flake8 yt_fetch.py yt_fetch_gui.py chrome_cdp_cookies.py build_exe.py 
 ## 授權
 
 本專案採 [MIT License](LICENSE)。第三方元件與補充聲明見 [NOTICE.md](NOTICE.md)。
+
+---
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/SanHsien)
