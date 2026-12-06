@@ -183,3 +183,20 @@ def test_gui_flag_parsed(monkeypatch):
     args = yt_fetch.parse_args()
     assert args.gui is True
     assert not args.channel
+
+
+def test_support_url_and_translations(monkeypatch):
+    import yt_fetch_gui
+
+    assert yt_fetch_gui.SUPPORT_URL == "https://ko-fi.com/SanHsien"
+    for lang in ("zh", "en"):
+        t = yt_fetch_gui.TRANSLATIONS[lang]
+        assert t["menu_support"]
+        assert t["link_support"]
+        assert "{support_url}" in t["about_body"]
+
+    opened = []
+    monkeypatch.setattr(yt_fetch_gui.webbrowser, "open", lambda url: opened.append(url) or True)
+    dummy = object.__new__(yt_fetch_gui.YtFetchGUI)
+    dummy._open_support()
+    assert opened == [yt_fetch_gui.SUPPORT_URL]

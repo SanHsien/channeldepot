@@ -8,6 +8,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Source-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](#platform-support)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/SanHsien)
 
 **ChannelDepot** 是一個輕巧、可攜的 YouTube 頻道影片保存工具。指定頻道與數量後，它會透過 `yt-dlp` 取得最新可存取影片，套用 Shorts／畫質／日期／標題／長度等篩選條件，再下載到本機。
 

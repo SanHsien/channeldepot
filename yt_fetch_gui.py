@@ -26,6 +26,7 @@ from typing import Dict
 import yt_fetch
 
 logger = yt_fetch.logger
+SUPPORT_URL = "https://ko-fi.com/SanHsien"
 
 # 介面文字（中／英）。
 TRANSLATIONS = {
@@ -106,6 +107,8 @@ TRANSLATIONS = {
         "menu_about": "關於",
         "menu_check_updates": "檢查更新",
         "menu_ffmpeg_status": "ffmpeg 狀態",
+        "menu_support": "支持本專案 (Ko-fi)",
+        "link_support": "Support / Ko-fi",
         "menu_language": "語言",
         "lang_zh": "中文",
         "lang_en": "English",
@@ -115,6 +118,7 @@ TRANSLATIONS = {
             "版本：{version}\n"
             "yt-dlp：{ytdlp_version}\n"
             "專案：https://github.com/{repo}\n"
+            "支持：{support_url}\n"
             "授權：MIT\n\n"
             "網路上已有許多類似工具；yt_fetch 主打輕巧、可攜、具 GUI、簡潔易懂，"
             "提供免安裝單檔程式。\n\n"
@@ -218,6 +222,8 @@ TRANSLATIONS = {
         "menu_about": "About",
         "menu_check_updates": "Check for updates",
         "menu_ffmpeg_status": "ffmpeg status",
+        "menu_support": "Support on Ko-fi",
+        "link_support": "Support / Ko-fi",
         "menu_language": "Language",
         "lang_zh": "中文",
         "lang_en": "English",
@@ -227,6 +233,7 @@ TRANSLATIONS = {
             "Version: {version}\n"
             "yt-dlp: {ytdlp_version}\n"
             "Project: https://github.com/{repo}\n"
+            "Support: {support_url}\n"
             "License: MIT\n\n"
             "Many similar tools already exist; yt_fetch focuses on being lightweight, "
             "portable, GUI-friendly, and easy to understand, with a standalone no-install EXE.\n\n"
@@ -574,6 +581,8 @@ class YtFetchGUI:
         help_menu.add_command(label=self.t("menu_about"), command=self._show_about)
         help_menu.add_command(label=self.t("menu_check_updates"), command=self._check_updates)
         help_menu.add_command(label=self.t("menu_ffmpeg_status"), command=self._show_ffmpeg_status)
+        help_menu.add_separator()
+        help_menu.add_command(label=self.t("menu_support"), command=self._open_support)
         menubar.add_cascade(label=self.t("menu_help"), menu=help_menu)
 
         lang_menu = tk.Menu(menubar, tearoff=0)
@@ -736,6 +745,14 @@ class YtFetchGUI:
             self.login_btn = ttk.Button(action, text=self.t("btn_login"), command=self._on_login)
             self.login_btn.pack(side="left", **pad)
         ttk.Label(action, textvariable=self.status_var).pack(side="left", **pad)
+        support_lbl = ttk.Label(
+            action,
+            text=self.t("link_support"),
+            foreground="#555555",
+            cursor="hand2",
+        )
+        support_lbl.pack(side="right", **pad)
+        support_lbl.bind("<Button-1>", lambda _e: self._open_support())
 
         # 登入功能說明（選填）
         if sys.platform == "win32":
@@ -827,8 +844,12 @@ class YtFetchGUI:
                 version=yt_fetch.__version__,
                 ytdlp_version=yt_fetch.get_bundled_ytdlp_version(),
                 repo=yt_fetch.GITHUB_REPO,
+                support_url=SUPPORT_URL,
             ),
         )
+
+    def _open_support(self) -> None:
+        webbrowser.open(SUPPORT_URL)
 
     def _show_ffmpeg_status(self) -> None:
         from tkinter import messagebox

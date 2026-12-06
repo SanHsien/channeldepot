@@ -8,6 +8,7 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Source-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](#platform-support)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/SanHsien)
 
 **ChannelDepot** is a lightweight, portable YouTube channel archiving tool. Give it a channel and a target count; it uses `yt-dlp` to find the newest accessible videos, applies Shorts / quality / date / title / duration filters, and downloads the results locally.
 
