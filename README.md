@@ -20,7 +20,7 @@ Windows 使用者可直接下載免安裝 GUI；進階使用者也能使用 CLI�
 
 ## 畫面
 
-[![ChannelDepot 主畫面](docs/screenshots/main-window.png)](docs/screenshots/main-window.png)
+[![ChannelDepot 操作示範](docs/screenshots/demo.gif)](docs/screenshots/demo.gif)
 
 GUI 會在背景下載並顯示進度、日誌與結果；可匯入多個頻道、切換常用畫質設定、套用進階篩選並匯出本次下載紀錄。
 

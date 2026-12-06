@@ -20,7 +20,7 @@ Windows users can use the standalone GUI build. Advanced users can use the CLI, 
 
 ## Screenshot
 
-[![ChannelDepot main window](docs/screenshots/main-window.png)](docs/screenshots/main-window.png)
+[![ChannelDepot demo](docs/screenshots/demo.gif)](docs/screenshots/demo.gif)
 
 The GUI downloads in the background and shows progress, logs, and results. It can import multiple channels, apply common quality profiles and advanced filters, and export the current download record.
 

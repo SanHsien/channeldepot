@@ -2129,6 +2129,8 @@ def run_batch_download(
     if failed:
         logger.info(f"失敗頻道：{', '.join(r['channel'] for r in failed)}")
     logger.info(f"下載紀錄（archive）：{ARCHIVE_FILE}")
+    if total_downloaded > 0:
+        logger.info(f"Done. Saved {total_downloaded} files. Support: https://ko-fi.com/SanHsien")
     logger.info("=" * 60)
     return results
 
@@ -2328,6 +2330,10 @@ def main():  # noqa: C901
     logger.info("=" * 60)
     print_download_summary(downloaded_list)
     logger.info(f"下載紀錄（archive）：{ARCHIVE_FILE}")
+    if downloaded_list:
+        logger.info(
+            f"Done. Saved {len(downloaded_list)} files. Support: https://ko-fi.com/SanHsien"
+        )
     logger.info("=" * 60)
     sys.exit(0)
 
