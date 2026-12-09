@@ -172,7 +172,7 @@ def generate(output_path: Path = OUTPUT) -> Path:
         optimize=True,
     )
     print(
-        f"Wrote {output_path} ({output_path.stat().st_size // 1024} KB, {len(frames)} frames, {sum(durations)/1000:.1f}s)"
+        f"Wrote {output_path} ({output_path.stat().st_size // 1024} KB, {len(frames)} frames, {sum(durations) / 1000:.1f}s)"
     )
     return output_path
 
