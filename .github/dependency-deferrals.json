@@ -1,8 +1,8 @@
 {
   "deferrals": {
     "imageio-ffmpeg": {
-      "deferredLatest": "0.8.1",
-      "reason": "imageio-ffmpeg 只提供內建 ffmpeg 執行檔；0.7.0 下限已足夠，新鮮度落後不構成提高下限的理由（建置與安裝本來就會取得最新版）。PyPI 超過 0.8.1 時重新評估。"
+      "deferredLatest": "0.8.2",
+      "reason": "imageio-ffmpeg 只提供內建 ffmpeg 執行檔；0.7.0 下限已足夠，新鮮度落後不構成提高下限的理由（建置與安裝本來就會取得最新版）。0.8.2（2026-12-26 審）只改 `write_frames` 在沒有主控台時的 stderr 與一則錯誤說明，本 repo 不呼叫 `write_frames`。PyPI 超過 0.8.2 時重新評估。"
     }
   }
 }
