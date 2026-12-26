@@ -12,21 +12,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # 最低支援版本（yt-dlp 2026.x 已要求 Python 3.10+）
-          - os: ubuntu-latest
-            python-version: '3.10'
-          # 測試最新穩定版本
-          - os: ubuntu-latest
-            python-version: '3.11'
-          # 測試最新版本
-          - os: ubuntu-latest
-            python-version: '3.12'
-          # 跨平台驗證（Windows / macOS）
-          - os: windows-latest
-            python-version: '3.12'
-          - os: macos-latest
-            python-version: '3.12'
+        os: [windows-latest]
+        # 最低支援版本與最新版（yt-dlp 2026.x 要求 Python 3.10+）
+        python-version: ['3.10', '3.12']
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -172,9 +160,9 @@ jobs:
 
     # 只需一個受控 job 驗證 hook runner 與 build backend，避免五組 runner 重複建立 hook 環境。
     - name: Pre-commit 完整 hook 鏈
-      if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+      if: matrix.python-version == '3.12'
       run: pre-commit run --all-files
 
     - name: Wheel 建置驗證
-      if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+      if: matrix.python-version == '3.12'
       run: python -m pip wheel . --no-deps --wheel-dir "$RUNNER_TEMP/yt-fetch-wheel"

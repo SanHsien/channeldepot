@@ -73,7 +73,7 @@ GitHub Actions 會檢查：
 - `black --check yt_fetch.py yt_fetch_gui.py chrome_cdp_cookies.py build_exe.py tools/ tests/`。
 - `isort --check-only yt_fetch.py yt_fetch_gui.py chrome_cdp_cookies.py build_exe.py tools/ tests/`。
 - `flake8 yt_fetch.py yt_fetch_gui.py chrome_cdp_cookies.py build_exe.py tools/ tests/`。
-- Ubuntu／Python 3.12 另跑 `pre-commit run --all-files` 與乾淨 wheel build，直接驗證
+- CI 只在 Windows 跑（Python 3.10 與 3.12，2026-12-26 起）；Python 3.12 另跑 `pre-commit run --all-files` 與乾淨 wheel build，直接驗證
   hook runner、`setuptools` 與 `wheel` 更新。
 - 獨立的 Python CodeQL `security-extended` workflow 會在 push、PR 與每週排程建立 SAST 基線。
 - Dependabot 每週檢查 Python 直接依賴與 GitHub Actions；依賴新鮮度 workflow 每月檢查
