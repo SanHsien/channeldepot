@@ -12,7 +12,7 @@
 ## 近期：可以直接動手
 | 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |
-| v1.9.3 EXE 的 GUI 實機驗收（登入、cookies、真實下載） | 已發版（2026-11-18）：ZIP SHA-256 與解壓 round-trip、`yt_fetch.exe --help` 已驗；GUI 與真實下載需維護者當輪授權主持 | 依 `docs/COMPUTER_USE_VALIDATION.md` 完成 GUI 與一次真實下載；失敗則走中期「緊急發版」 | 維護者 | Release v1.9.3；`docs/COMPUTER_USE_VALIDATION.md` |
+| v1.9.3 EXE 的 GUI 實機驗收（登入、cookies、真實下載） | 2026-12-28 重新驗證 ZIP 雜湊、CRC、解壓與 EXE 啟動。已更正舊紀錄，這個 EXE 只啟動 GUI，`--help` 不驗證 CLI。單支連結修正位於 `main`，一次未登入的下載遇到 HTTP 403，未取得檔案。 | 依 `docs/COMPUTER_USE_VALIDATION.md` 完成 GUI 與一次真實下載；失敗則走中期「緊急發版」 | 維護者 | Release v1.9.3；`docs/COMPUTER_USE_VALIDATION.md` |
 
 ## 中期：等條件成立再做
 | 項目 | 觸發條件 | 驗收方式 | 建議執行者 | 證據 |

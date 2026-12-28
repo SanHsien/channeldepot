@@ -94,6 +94,14 @@ python yt_fetch.py --channel "@channel_handle" --ratelimit 5 --sleep 2
 python yt_fetch.py --help
 ```
 
+在 `main` 的 Python 版下載單支影片時，請把範例網址換成自己有權下載的影片。含播放清單的觀看連結只會選取指定影片。若要下載整份清單，請改用播放清單網址。
+
+```bash
+python yt_fetch.py --channel "https://www.youtube.com/watch?v=VIDEO_ID" --count 1 --quality 480p
+```
+
+v1.9.3 的 `yt_fetch.exe` 雙擊或帶參數執行都會開啟 GUI。請使用 Python 版執行 CLI 與上述單片修正。遇到 HTTP 403 請停止並確認可存取性。下載器回報失敗且整批無成功項目時會回傳非零結束碼。已下載或被篩選的影片仍可能正常略過，確認新下載時請同時核對檔案及 `.download_archive.txt`。
+
 ## 使用自己的登入狀態
 
 公開影片通常不需要登入。若內容需要 YouTube 驗證登入，而你的帳號**本來就具有觀看資格**，可使用：

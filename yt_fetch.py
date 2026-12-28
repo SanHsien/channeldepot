@@ -32,7 +32,7 @@ import sys
 import time
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 # 確保 stdout/stderr 為 UTF-8，避免 Windows 預設 cp1252 在輸出中文／✓ 時拋 UnicodeEncodeError
 for _stream in (sys.stdout, sys.stderr):
@@ -1030,6 +1030,24 @@ class _CookiesLoadError(Exception):
     """
 
 
+def _direct_video_id(url: str) -> Optional[str]:
+    """已通過主機驗證的單支連結才可接收非清單的提取結果。"""
+    parsed = urlparse(url)
+    parts = parsed.path.strip("/").split("/")
+    if parsed.hostname == "youtu.be" and len(parts) == 1:
+        candidate = parts[0]
+    elif parts == ["watch"]:
+        ids = parse_qs(parsed.query).get("v", [])
+        if len(ids) != 1:
+            return None
+        candidate = ids[0]
+    elif len(parts) == 2 and parts[0] in {"shorts", "live", "embed"}:
+        candidate = parts[1]
+    else:
+        return None
+    return candidate if re.fullmatch(r"[A-Za-z0-9_-]{11}", candidate) else None
+
+
 def _extract_entries(
     yt_dlp,
     ydl_opts: Dict,
@@ -1056,6 +1074,9 @@ def _extract_entries(
         # 判斷與實際下載一起留到下載階段處理（有登入 cookie 才能取得你有權觀看的會員影片）。
         list_opts = dict(opts)
         list_opts["extract_flat"] = "in_playlist"
+        direct_id = _direct_video_id(channel_urls[0]) if len(channel_urls) == 1 else None
+        if direct_id:
+            list_opts["noplaylist"] = True
         collected: List[Dict] = []
         with yt_dlp.YoutubeDL(list_opts) as ydl:
             for url in channel_urls:
@@ -1070,7 +1091,14 @@ def _extract_entries(
                     logger.warning(f"從 {url} 提取影片時發生錯誤: {e}")
                     continue
 
-                if info and "entries" in info:
+                if direct_id:
+                    # A watch link can carry a playlist. Never let that widen the requested scope.
+                    if info and "entries" not in info and info.get("id") == direct_id:
+                        video_url = f"https://www.youtube.com/watch?v={direct_id}"
+                        collected.append({**info, "webpage_url": video_url})
+                    else:
+                        logger.warning("單支影片資訊缺失或與指定影片不符，略過下載")
+                elif info and "entries" in info:
                     url_entries = [e for e in info.get("entries", []) if e is not None]
                     collected.extend(url_entries)
                     logger.info(f"從 {url} 獲取到 {len(url_entries)} 支影片")
@@ -1524,6 +1552,7 @@ def download_entries_with_ytdlp(
     """逐一下載已篩選的影片，回傳本次成功下載清單。"""
     downloaded_list = []
     downloaded_count = 0
+    failure: Optional[Exception] = None
 
     for index, entry in enumerate(entries_to_download, 1):
         if downloaded_count >= remaining_count:
@@ -1546,13 +1575,17 @@ def download_entries_with_ytdlp(
 
         downloaded_files.pop(video_id, None)
         try:
-            ydl.download([video_url])
+            result = ydl.download([video_url])
         except Exception as e:  # noqa: BLE001 - 單支失敗不應中止整個頻道
+            failure = e
             logger.error(f"下載失敗 {video_id}: {e}")
             continue
 
         file_path_obj = find_downloaded_file(video_id, downloaded_files.get(video_id))
         if not (archive_contains(video_id) or file_path_obj):
+            # ignoreerrors=True can report a failed transfer only through the return code.
+            if result:
+                failure = RuntimeError(f"yt-dlp 回傳 {result}，沒有完成下載")
             logger.warning(f"下載失敗或被過濾: {video_id} ({title[:60]})")
             continue
 
@@ -1581,6 +1614,8 @@ def download_entries_with_ytdlp(
             logger.debug(f"等待 {sleep_seconds} 秒以避免限流...")
             time.sleep(sleep_seconds)
 
+    if failure is not None and not downloaded_list:
+        handle_ytdlp_download_error(failure)
     return downloaded_list
 
 

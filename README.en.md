@@ -94,6 +94,14 @@ For the complete CLI reference:
 python yt_fetch.py --help
 ```
 
+To download one video with the Python version on `main`, replace the URL below with a video you have permission to download. A watch URL containing a playlist selects only the linked video. Use a playlist URL for the entire list.
+
+```bash
+python yt_fetch.py --channel "https://www.youtube.com/watch?v=VIDEO_ID" --count 1 --quality 480p
+```
+
+The v1.9.3 `yt_fetch.exe` opens the GUI even when launched with arguments. Use the Python CLI for the single-video fix. Stop on HTTP 403 and check access. A failed transfer with no successful downloads returns a nonzero exit code. Archived or filtered videos can still be skipped normally. Check both the output file and `.download_archive.txt` to confirm a new download.
+
 ## Using your own sign-in state
 
 Public videos normally need no login. When YouTube requires authentication and your account is **already entitled to watch the content**, you can use:

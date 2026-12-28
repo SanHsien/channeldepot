@@ -76,6 +76,8 @@ Get-ChildItem -LiteralPath $Extract -Recurse -File | Select-Object Name, Length
 誤判為成功。驗收結束後，確認暫存資料夾僅含可安全刪除的公開測試產物；刪除由維護者
 當輪確認後處理。
 
+v1.9.3 的打包入口為 `yt_fetch_gui.py`，帶 `--help` 仍會啟動視窗。CLI 參數請在原始碼目錄執行 `python yt_fetch.py --help`。這兩種驗收分開記錄，不能以程序存在或結束碼 0 代替影片檔與 archive 的核對。若首次傳輸被拒，停止本輪實機下載，不做冪等性複跑。
+
 ## 三、無帳號桌面 smoke（代理可執行）
 
 用解壓後的 `yt_fetch.exe` 啟動 GUI；不可改用 source mode。下列項目不連線下載、不涉及登入：

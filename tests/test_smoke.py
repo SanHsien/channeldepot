@@ -922,6 +922,50 @@ def test_find_downloaded_file_none_when_absent(tmp_path, monkeypatch):
 # --- build_channel_urls ---
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://www.youtube.com/watch?v=abcdefghijk&list=PLignored",
+        "https://youtu.be/abcdefghijk?t=2",
+        "https://www.youtube.com/shorts/abcdefghijk",
+        "https://www.youtube.com/embed/abcdefghijk",
+        "https://www.youtube.com/live/abcdefghijk",
+    ],
+)
+def test_direct_link_accepts_only_the_requested_video(url):
+    from yt_fetch import _extract_entries, build_channel_urls
+
+    video = {"id": "abcdefghijk", "availability": "public", "title": "Test"}
+    replies = iter([video, {"id": "otherid0000"}, {"entries": [video]}, None])
+    options = []
+
+    class Extractor:
+        def __init__(self, opts):
+            options.append(opts)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def extract_info(self, source, download):
+            assert not download
+            assert source == url
+            return next(replies)
+
+    urls = build_channel_urls(url, include_shorts=True)
+    backend = types.SimpleNamespace(YoutubeDL=Extractor)
+    opts = {}
+    assert _extract_entries(backend, opts, urls, 1, "", "") == [
+        {**video, "webpage_url": "https://www.youtube.com/watch?v=abcdefghijk"}
+    ]
+    for _ in range(3):
+        assert _extract_entries(backend, opts, urls, 1, "", "") == []
+    assert all(opt["noplaylist"] for opt in options)
+    assert opts == {}
+
+
 def test_build_channel_urls_videos_only_by_default():
     from yt_fetch import build_channel_urls
 
@@ -1175,6 +1219,36 @@ def test_handle_ytdlp_download_error_format_exits_one():
         handle_ytdlp_download_error(RuntimeError("requested format is not available"))
 
     assert exc.value.code == 1
+
+
+@pytest.mark.parametrize("failure", [1, RuntimeError("HTTP Error 403")])
+def test_failed_download_without_output_is_not_a_success(monkeypatch, tmp_path, failure):
+    import yt_fetch
+
+    monkeypatch.setattr(yt_fetch, "DOWNLOAD_DIR", tmp_path)
+    monkeypatch.setattr(yt_fetch, "ARCHIVE_FILE", tmp_path / "archive")
+
+    class Failed:
+        def download(self, urls):
+            if isinstance(failure, Exception):
+                raise failure
+            return failure
+
+    with pytest.raises(SystemExit) as error:
+        yt_fetch.download_entries_with_ytdlp(Failed(), [{"id": "abcdefghijk"}], 1, 1, 0, {}, 0)
+    assert error.value.code == 1
+
+
+def test_filtered_download_without_error_stays_a_skip(monkeypatch, tmp_path):
+    import yt_fetch
+
+    monkeypatch.setattr(yt_fetch, "DOWNLOAD_DIR", tmp_path)
+    monkeypatch.setattr(yt_fetch, "ARCHIVE_FILE", tmp_path / "archive")
+    filtered = types.SimpleNamespace(download=lambda urls: 0)
+    assert (
+        yt_fetch.download_entries_with_ytdlp(filtered, [{"id": "abcdefghijk"}], 1, 1, 0, {}, 0)
+        == []
+    )
 
 
 def test_download_entries_with_ytdlp_continues_after_single_failure(monkeypatch, tmp_path):

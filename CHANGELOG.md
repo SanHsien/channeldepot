@@ -8,6 +8,8 @@
 ## [未發布]
 
 ### 修正
+- 單支 YouTube 影片不再被當成空播放清單。帶清單參數的影片網址只接受指定 ID，下載前仍套用原本的授權與篩選條件。
+- 下載器回傳錯誤且整批沒有成功項目時，CLI 會回報失敗。仍可補抓其他候選，已下載或篩選掉的影片維持正常略過。
 - **`--include-shorts` 對 `@handle`、頻道 ID、純名稱輸入無效。** `normalize_channel_url` 先補了 `/videos`，`build_channel_urls` 視為已指定分頁而不抓 `/shorts`；現在 normalize 只回頻道根網址。
 - **頻道名稱剛好是 `videos`／`shorts`／`playlists`（如 `/c/videos`、`/user/Shorts`）被當成分頁。** 分頁改為只看頻道識別段之後的那一段。
 - **分享連結的 `?si=` 與 `/featured`、`/live` 等分頁組出畸形網址**（`@x?si=abc/videos`、`@x/featured/videos`）。現在捨棄 query／fragment、把非影片清單分頁換成 `/videos`；`/streams` 視為使用者明確指定的分頁原樣使用；單支影片網址（`/watch`、`/shorts/<id>`、`/live/<id>`、`/embed/<id>`、`youtu.be/<id>`）原樣使用，不再被補成 `/shorts/videos`、`youtu.be/<id>/videos`。
