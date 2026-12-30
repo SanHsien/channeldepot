@@ -12,7 +12,7 @@
 ## 近期：可以直接動手
 | 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |
-| v1.9.3 EXE 的 GUI 實機驗收（登入、cookies、真實下載） | 2026-12-28 重新驗證 ZIP 雜湊、CRC、解壓與 EXE 啟動。已更正舊紀錄，這個 EXE 只啟動 GUI，`--help` 不驗證 CLI。單支連結修正位於 `main`，一次未登入的下載遇到 HTTP 403，未取得檔案。 | 依 `docs/COMPUTER_USE_VALIDATION.md` 完成 GUI 與一次真實下載；失敗則走中期「緊急發版」 | 維護者 | Release v1.9.3；`docs/COMPUTER_USE_VALIDATION.md` |
+| v1.9.3 EXE 的 GUI 實機驗收（登入、cookies、真實下載） | 2026-12-28 重新驗證 ZIP 雜湊、CRC、解壓與 EXE 啟動。已更正舊紀錄，這個 EXE 只啟動 GUI，`--help` 不驗證 CLI。12 月 28 日首次未登入下載遇到 HTTP 403。12 月 30 日另獲一次授權，使用 `649cb1bc56` 再驗同支影片仍為 HTTP 403，結束碼 1，無成品。`99bf7aed34` 修正 GUI 誤報完成，僅本機打包。 | 依 `docs/COMPUTER_USE_VALIDATION.md` 另行取得授權，驗證 GUI、受控登入、影片檔與下載紀錄。新版 yt-dlp 已證實能修復時，依中期項目評估緊急發版 | 維護者 | Release v1.9.3；`docs/COMPUTER_USE_VALIDATION.md` |
 
 ## 中期：等條件成立再做
 | 項目 | 觸發條件 | 驗收方式 | 建議執行者 | 證據 |

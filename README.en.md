@@ -102,6 +102,8 @@ python yt_fetch.py --channel "https://www.youtube.com/watch?v=VIDEO_ID" --count 
 
 The v1.9.3 `yt_fetch.exe` opens the GUI even when launched with arguments. Use the Python CLI for the single-video fix. Stop on HTTP 403 and check access. A failed transfer with no successful downloads returns a nonzero exit code. Archived or filtered videos can still be skipped normally. Check both the output file and `.download_archive.txt` to confirm a new download.
 
+The GUI on `main` shows an error and clears stale file progress when a single download fails or a batch has failures and no successes. Check the batch summary for skipped items and partial failures. This fix is pending release and is absent from v1.9.3.
+
 ## Using your own sign-in state
 
 Public videos normally need no login. When YouTube requires authentication and your account is **already entitled to watch the content**, you can use:
