@@ -1,6 +1,8 @@
 """yt_fetch_gui 的純邏輯測試（不建立 Tk 視窗，可在無顯示器環境執行）。"""
 
 import importlib
+import queue
+from types import SimpleNamespace
 
 import pytest
 
@@ -200,3 +202,241 @@ def test_support_url_and_translations(monkeypatch):
     dummy = object.__new__(yt_fetch_gui.YtFetchGUI)
     dummy._open_support()
     assert opened == [yt_fetch_gui.SUPPORT_URL]
+
+
+class _DummyVar:
+    def __init__(self):
+        self.value = None
+
+    def set(self, value):
+        self.value = value
+
+
+def _make_worker_gui(yt_fetch_gui, logs, errors, results, lang="zh"):
+    gui = object.__new__(yt_fetch_gui.YtFetchGUI)
+    gui.log_queue = queue.Queue()
+    gui.result_queue = queue.Queue()
+    gui.progress_queue = queue.Queue()
+    gui.update_queue = queue.Queue()
+    gui.root = SimpleNamespace(after=lambda *_args: None)
+    gui.start_btn = SimpleNamespace(configure=lambda **_kwargs: None)
+    gui.status_var = _DummyVar()
+    gui.progress_var = _DummyVar()
+    gui.progress_text_var = _DummyVar()
+    gui.progress_var.set(0.0)
+    gui.progress_text_var.set(yt_fetch_gui.form_text(lang, "progress_idle"))
+    gui.lang = lang
+    gui.current_downloaded = []
+    gui.current_batch_results = None
+    gui.t = lambda key, **kwargs: yt_fetch_gui.form_text(lang, key, **kwargs)
+    gui._append_log = logs.append
+    gui._append_result = results.append
+    gui._show_error = errors.append
+    return gui
+
+
+@pytest.mark.parametrize(
+    ("lang", "outcome", "expected_status", "expects_error"),
+    [
+        ("zh", "http_failure", "發生錯誤", True),
+        ("en", "http_failure", "Error", True),
+        ("zh", "nonzero_exit", "發生錯誤", True),
+        ("en", "nonzero_exit", "Error", True),
+        ("zh", "safe_exit", "已結束", False),
+        ("en", "safe_exit", "Finished", False),
+        ("zh", "no_op", "完成：本次下載 0 支", False),
+        ("en", "no_op", "Done: downloaded 0", False),
+        ("zh", "partial_success", "完成：本次下載 1 支", False),
+        ("en", "partial_success", "Done: downloaded 1", False),
+    ],
+)
+def test_worker_queue_distinguishes_exit_and_download_outcomes(
+    monkeypatch, lang, outcome, expected_status, expects_error
+):
+    import yt_fetch
+    import yt_fetch_gui
+
+    logs = []
+    errors = []
+    results = []
+    gui = _make_worker_gui(yt_fetch_gui, logs, errors, results, lang=lang)
+    monkeypatch.setattr(yt_fetch, "managed_cookies_file", lambda: "")
+
+    def fake_download(*_args, **_kwargs):
+        if outcome == "http_failure":
+            raise SystemExit("HTTP 403 at C:\\private\\secret.txt")
+        if outcome == "nonzero_exit":
+            raise SystemExit(1)
+        if outcome == "safe_exit":
+            raise SystemExit(0)
+        if outcome == "no_op":
+            return []
+        return [{"title": "Synthetic success", "id": "synthetic", "path": "", "duration": 0}]
+
+    monkeypatch.setattr(yt_fetch, "download_videos", fake_download)
+    params = yt_fetch_gui.parse_form_values({"channel": "@synthetic"}, lang=lang)
+
+    gui._run_download(params)
+    gui._poll()
+
+    assert gui.status_var.value == expected_status
+    assert (errors != []) is expects_error
+    if expects_error:
+        safe_code = "non-zero" if outcome == "http_failure" else "1"
+        diagnosis = yt_fetch_gui.diagnose_error_message(safe_code, lang)
+        assert diagnosis in logs
+        assert diagnosis in errors[0]
+        assert gui.progress_var.value != 100.0
+        assert gui.progress_text_var.value != yt_fetch_gui.form_text(lang, "progress_done")
+        displayed = "\n".join(logs + errors)
+        assert "HTTP 403" not in displayed
+        assert "C:\\private\\secret.txt" not in displayed
+    else:
+        assert errors == []
+        if outcome in ("no_op", "partial_success"):
+            assert gui.progress_var.value == 100.0
+            assert gui.progress_text_var.value == yt_fetch_gui.form_text(lang, "progress_done")
+
+
+def _synthetic_batch_results(kind):
+    success_item = {"title": "Synthetic success", "id": "ok", "path": "", "duration": 0}
+    cases = {
+        "failed_only": [
+            {
+                "channel": "@failed",
+                "status": "fail",
+                "downloaded": 0,
+                "downloaded_items": [],
+                "error": "SystemExit C:\\private\\secret.txt",
+            }
+        ],
+        "fail_and_skipped": [
+            {
+                "channel": "@failed",
+                "status": "fail",
+                "downloaded": 0,
+                "downloaded_items": [],
+                "error": "SystemExit C:\\private\\secret.txt",
+            },
+            {
+                "channel": "@skipped",
+                "status": "skipped",
+                "downloaded": 0,
+                "downloaded_items": [],
+                "error": "safe exit",
+            },
+        ],
+        "ok_and_fail": [
+            {
+                "channel": "@ok",
+                "status": "ok",
+                "downloaded": 1,
+                "downloaded_items": [success_item],
+                "error": None,
+            },
+            {
+                "channel": "@failed",
+                "status": "fail",
+                "downloaded": 0,
+                "downloaded_items": [],
+                "error": "failed",
+            },
+        ],
+        "skipped_only": [
+            {
+                "channel": "@skipped",
+                "status": "skipped",
+                "downloaded": 0,
+                "downloaded_items": [],
+                "error": "safe exit",
+            }
+        ],
+    }
+    return cases[kind]
+
+
+@pytest.mark.parametrize(
+    ("lang", "batch_kind", "expected_status", "expects_error"),
+    [
+        ("zh", "failed_only", "發生錯誤", True),
+        ("en", "failed_only", "Error", True),
+        ("zh", "fail_and_skipped", "發生錯誤", True),
+        ("en", "fail_and_skipped", "Error", True),
+        ("zh", "ok_and_fail", "完成：本次下載 1 支", False),
+        ("en", "ok_and_fail", "Done: downloaded 1", False),
+        ("zh", "skipped_only", "完成：本次下載 0 支", False),
+        ("en", "skipped_only", "Done: downloaded 0", False),
+    ],
+)
+def test_batch_worker_queue_uses_batch_exit_code(
+    monkeypatch, lang, batch_kind, expected_status, expects_error
+):
+    import yt_fetch
+    import yt_fetch_gui
+
+    logs = []
+    errors = []
+    results = []
+    batch_results = _synthetic_batch_results(batch_kind)
+    gui = _make_worker_gui(yt_fetch_gui, logs, errors, results, lang=lang)
+    monkeypatch.setattr(yt_fetch, "managed_cookies_file", lambda: "")
+    monkeypatch.setattr(yt_fetch, "read_channels_file", lambda _path: ["@synthetic"])
+    monkeypatch.setattr(
+        yt_fetch,
+        "run_batch_download",
+        lambda *_args, **_kwargs: batch_results,
+    )
+    params = yt_fetch_gui.parse_form_values(
+        {"channel": " ", "channels_file": "synthetic.txt"}, lang=lang
+    )
+
+    gui._run_download(params)
+    gui._poll()
+
+    assert gui.status_var.value == expected_status
+    assert gui.current_batch_results == batch_results
+    diagnosis = yt_fetch_gui.diagnose_error_message("batch download failed", lang)
+    if expects_error:
+        assert errors
+        assert gui.progress_var.value != 100.0
+        assert gui.progress_text_var.value != yt_fetch_gui.form_text(lang, "progress_done")
+        assert diagnosis in logs
+        assert diagnosis in errors[0]
+    else:
+        assert errors == []
+        assert gui.progress_var.value == 100.0
+        assert gui.progress_text_var.value == yt_fetch_gui.form_text(lang, "progress_done")
+        if batch_kind == "ok_and_fail":
+            assert len(gui.current_downloaded) == 1
+            assert len(results) == 1
+    for result in batch_results:
+        summary = f"{result['channel']}：{result['status']} ({result['downloaded']})"
+        assert summary in logs
+    displayed = "\n".join(logs + errors)
+    assert "C:\\private\\secret.txt" not in displayed
+
+
+@pytest.mark.parametrize("queued", [False, True])
+@pytest.mark.parametrize(
+    ("kind", "payload"),
+    [
+        ("exit", 1),
+        ("error", "test error"),
+        ("batch_done", {"downloaded": [], "batch": _synthetic_batch_results("failed_only")}),
+    ],
+)
+def test_failure_overrides_file_progress(queued, kind, payload):
+    import yt_fetch_gui
+
+    gui = _make_worker_gui(yt_fetch_gui, [], [], [])
+    gui._on_download_progress({"status": "finished"})
+    if not queued:
+        gui._poll()
+        assert gui.progress_var.value == 100.0
+    gui.result_queue.put((kind, payload))
+    gui._poll()
+    gui._poll()
+
+    assert gui.status_var.value == gui.t("status_error")
+    assert gui.progress_var.value == 0.0
+    assert gui.progress_text_var.value == gui.t("status_error")

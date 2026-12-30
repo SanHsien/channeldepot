@@ -1131,18 +1131,21 @@ class YtFetchGUI:
             self._append_log(msg)
 
         try:
-            kind, payload = self.result_queue.get_nowait()
+            result = self.result_queue.get_nowait()
         except queue.Empty:
-            pass
-        else:
-            self._on_finished(kind, payload)
+            result = None
 
         while True:
             try:
                 progress = self.progress_queue.get_nowait()
             except queue.Empty:
                 break
-            self._on_progress(progress)
+            if result is None:
+                self._on_progress(progress)
+
+        # 單檔完成後仍可能合併失敗，整體結果優先於已排入佇列的進度。
+        if result is not None:
+            self._on_finished(*result)
 
         try:
             tag = self.update_queue.get_nowait()
@@ -1167,6 +1170,11 @@ class YtFetchGUI:
             self.progress_var.set(percent)
             self.progress_text_var.set(self.t("progress_percent", percent=percent))
 
+    def _set_download_failed(self) -> None:
+        self.status_var.set(self.t("status_error"))
+        self.progress_var.set(0.0)
+        self.progress_text_var.set(self.t("status_error"))
+
     def _on_finished(self, kind: str, payload) -> None:
         self.start_btn.configure(state="normal")
         if kind in ("done", "batch_done"):
@@ -1175,10 +1183,21 @@ class YtFetchGUI:
             self.current_downloaded = downloaded
             self.current_batch_results = batch_results
             count = len(downloaded)
-            self.status_var.set(self.t("status_done", n=count))
-            self.progress_var.set(100.0)
-            self.progress_text_var.set(self.t("progress_done"))
-            self._append_log(self.t("log_done", n=count))
+            batch_failed = (
+                batch_results is not None and yt_fetch.batch_exit_code(batch_results) != 0
+            )
+            if batch_failed:
+                self._set_download_failed()
+                diagnosis = diagnose_error_message("batch download failed", self.lang)
+                self._append_log(diagnosis)
+                self._show_error(
+                    f"{self.t('err_download', err=self.t('status_error'))}\n\n{diagnosis}"
+                )
+            else:
+                self.status_var.set(self.t("status_done", n=count))
+                self.progress_var.set(100.0)
+                self.progress_text_var.set(self.t("progress_done"))
+                self._append_log(self.t("log_done", n=count))
             for i, item in enumerate(downloaded, 1):
                 self._append_log(f"{i}. {item['title']} -> {item['path']}")
                 self._append_result(item)
@@ -1188,11 +1207,21 @@ class YtFetchGUI:
                         f"{result['channel']}：{result['status']} ({result['downloaded']})"
                     )
         elif kind == "exit":
-            self.status_var.set(self.t("status_finished"))
-            self._append_log(self.t("log_exit", code=payload))
-            self._append_log(diagnose_error_message(str(payload), self.lang))
+            exit_failed = payload not in (0, None)
+            if isinstance(payload, int) and not isinstance(payload, bool):
+                safe_exit_code = payload
+            else:
+                safe_exit_code = "non-zero" if exit_failed else 0
+            self._append_log(self.t("log_exit", code=safe_exit_code))
+            diagnosis = diagnose_error_message(str(safe_exit_code), self.lang)
+            self._append_log(diagnosis)
+            if not exit_failed:
+                self.status_var.set(self.t("status_finished"))
+            else:
+                self._set_download_failed()
+                self._show_error(f"{self.t('err_download', err=safe_exit_code)}\n\n{diagnosis}")
         else:
-            self.status_var.set(self.t("status_error"))
+            self._set_download_failed()
             diagnosis = diagnose_error_message(str(payload), self.lang)
             self._append_log(diagnosis)
             self._show_error(f"{self.t('err_download', err=payload)}\n\n{diagnosis}")
