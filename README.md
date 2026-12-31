@@ -186,6 +186,14 @@ python -m flake8 yt_fetch.py yt_fetch_gui.py chrome_cdp_cookies.py build_exe.py 
 
 本專案採 [MIT License](LICENSE)。第三方元件與補充聲明見 [NOTICE.md](NOTICE.md)。
 
+### 關於 AI 訓練的立場
+
+本專案採 MIT 授權，任何人都可以依授權使用。以下是作者的期望，不是授權條件。
+
+AI 公司用公開的知識訓練模型，就應該讓公眾公平使用成果。我不認同一邊拿公開作品訓練，一邊限制大眾做正當研究，或只把最強的模型開放給少數特定對象。希望這樣做的公司不要用本專案訓練模型，或先改變做法。
+
+理念參考 [MITNC 1.1](https://github.com/the-shop/mitnc)，本專案並未採用該授權。
+
 ---
 
 [![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/SanHsien) [![台灣贊助（綠界 ECPay）](https://img.shields.io/badge/%E5%8F%B0%E7%81%A3%E8%B4%8A%E5%8A%A9-%E7%B6%A0%E7%95%8C%20ECPay-2EA44F?style=for-the-badge)](https://p.ecpay.com.tw/C93537C)
