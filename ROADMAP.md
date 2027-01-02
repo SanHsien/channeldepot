@@ -10,13 +10,13 @@
 2026-11-08 決定發 v1.9.3：`[未發布]` 已累積 yt-dlp 基線升版、批次全失敗結束碼改 1、設定檔 `%` 崩潰等使用者可見修正，EXE 使用者要新 tag 才拿得到（`docs/RELEASING.md` 週期性依賴維護段）；重審條件是下載實測失敗時改走緊急發版（見中期）。發版前 yt-dlp 基線維持在 2026.10.21（因 2026.10.26+ 要求 Python 3.11+，以 freshness-hold 維持 Python 3.10 相容性）；`imageio-ffmpeg` 下限維持 `0.7.0`，以 `.github/dependency-deferrals.json` 記錄延後（不為消除新鮮度紅燈而提高下限），版號改為 1.9.3、`CHANGELOG.md` 轉成 `[1.9.3] - 2026-11-08`。2026-11-18 已推 `v1.9.3` tag（`0006e93`，release workflow success，Release 含 zip 與 sha256，#19 已關閉）；Dependabot #33 曾把 imageio-ffmpeg 下限升到 0.8.1，已於 `0006e93` 還原為 0.7.0，延後記錄不變。
 
 ## 近期：可以直接動手
-| 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
-| --- | --- | --- | --- | --- |
-| v1.9.3 EXE 的 GUI 實機驗收（登入、cookies、真實下載） | 2026-12-28 重新驗證 ZIP 雜湊、CRC、解壓與 EXE 啟動。已更正舊紀錄，這個 EXE 只啟動 GUI，`--help` 不驗證 CLI。12 月 28 日首次未登入下載遇到 HTTP 403。12 月 30 日另獲一次授權，使用 `649cb1bc56` 再驗同支影片仍為 HTTP 403，結束碼 1，無成品。`99bf7aed34` 修正 GUI 誤報完成，僅本機打包。 | 依 `docs/COMPUTER_USE_VALIDATION.md` 另行取得授權，驗證 GUI、受控登入、影片檔與下載紀錄。新版 yt-dlp 已證實能修復時，依中期項目評估緊急發版 | 維護者 | Release v1.9.3；`docs/COMPUTER_USE_VALIDATION.md` |
+
+目前沒有可直接執行的項目。驗收條件與已完成的檢查列在中期。
 
 ## 中期：等條件成立再做
 | 項目 | 觸發條件 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |
+| 13.1 v1.9.3 EXE 的 GUI 實機驗收（登入、cookies、真實下載） | 兩次下載授權均已用完。等另行授權可下載的素材與操作範圍後再驗。2026-12-28 重新驗證 ZIP 雜湊、CRC、解壓與 EXE 啟動。已更正舊紀錄，這個 EXE 只啟動 GUI，`--help` 不驗證 CLI。12 月 28 日首次未登入下載遇到 HTTP 403。12 月 30 日另獲一次授權，使用 `649cb1bc56` 再驗同支影片仍為 HTTP 403，結束碼 1，無成品。`99bf7aed34` 修正 GUI 誤報完成，僅本機打包。 | 依 `docs/COMPUTER_USE_VALIDATION.md` 另行取得授權，驗證 GUI、受控登入、影片檔與下載紀錄。新版 yt-dlp 已證實能修復時，依中期項目評估緊急發版 | 維護者 | Release v1.9.3；`docs/COMPUTER_USE_VALIDATION.md` |
 | 依實際下載錯誤回報擴充核心錯誤診斷分類與提示表 | 維護者或使用者回報一個目前提示不夠清楚的下載錯誤 | 該錯誤有重現測試（修前紅、修後綠）；CLI 與 GUI 顯示同一提示；`pytest` 與 black／isort／flake8 乾淨 | Claude Sonnet | `docs/HANDOFF.md`（`5e5661d` 版第 75 行） |
 | GUI 改版後重產 README 截圖 | GUI 版面有改動 | 重跑 `tools/generate_readme_screenshot.py`，`README.md` 與 `README.en.md` 截圖同步更新 | 維護者（GUI 實機畫面） | `docs/HANDOFF.md`（`5e5661d` 版第 76 行）；`docs/screenshot-workflow.md` |
 | 因 YouTube 改版導致下載失敗時的緊急發版 | 下載實測失敗且 `yt-dlp` 新版已修 | 基線升至能下載的 yt-dlp 版本、實機下載成功、tag 後 EXE 重打 | 維護者 | `docs/HANDOFF.md`（`5e5661d` 版第 77 行）；`docs/third-party-youtube-tooling.md` |
